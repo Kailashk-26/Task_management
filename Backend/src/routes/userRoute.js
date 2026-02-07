@@ -3,8 +3,8 @@ import { loginUser, logoutUser, registerUser } from '../controllers/userControll
 
 const userRoute=express.Router()
 
-userRoute.post('/',registerUser)
-userRoute.post('/',loginUser)
-userRoute.post('/',logoutUser)
+userRoute.post('/register',registerUser)
+userRoute.post('/login',loginUser)
+userRoute.post('/logout',logoutUser)
 
 export default userRoute

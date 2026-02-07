@@ -3,7 +3,7 @@ import Task from '../models/task.js'
 export const getTasks=async(req,res)=>{
     try{
         const {_id}=req.user;
-        const tasks=await Task.find({createdId:{$ne:_id}});
+        const tasks=await Task.find({creatorId:{$ne:_id}});
 
         return res.status(200).json(tasks)
     }catch(err){
@@ -14,7 +14,7 @@ export const getTasks=async(req,res)=>{
 export const getMyTask=async(req,res)=>{
     try{
         const {_id}=req.user;
-        const tasks=await Task.find({createdId:{$eq:_id}});
+        const tasks=await Task.find({creatorId:{$eq:_id}});
 
         return res.status(200).json(tasks)
     }catch(err){
@@ -60,10 +60,13 @@ export const deleteTask=async(req,res)=>{
         const{_id}=req.user;
         const {taskId}=req.params;
         const task=await Task.findById(taskId);
-        if (task.creatorId!==_id){
-            return res.status(401).json({message:"You don't access"})
+        if (!task) {
+            return res.status(404).json({message:"Task not found"});
+        }
+        if (task.creatorId.toString() !== _id.toString()){
+            return res.status(401).json({message:"You don't have access"})
         }else{
-            await Task.deleteOne(taskId);
+            await Task.deleteOne({ _id: taskId });
         }
         return res.status(200).json({message:"Task Deleted"})
     }catch(err){
@@ -75,10 +78,15 @@ export const updateTask=async(req,res)=>{
     try{
         const {status}=req.body;
         const {taskId}=req.params;
-        await Task.updateOne(taskId,{
-            status:status
-        })
-        return res.status(200).json({message:'Task updated'})
+        const result = await Task.updateOne(
+        { _id: taskId },
+        { status }
+        )
+
+        if (result.matchedCount === 0) {
+            return res.status(404).json({ message: 'Task not found' })
+        }
+        return res.status(200).json({ message: 'Task updated' })
         
     }catch(err){
         res.status(500).json({message: "Failed to update Task"});

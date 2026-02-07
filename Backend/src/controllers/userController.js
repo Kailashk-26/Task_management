@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 const generateToken = (userId) => {
-  jwt.sign(
+  return jwt.sign(
     { userId },
     process.env.JWT_SECRET,
     { expiresIn: "2d" }
@@ -36,7 +36,7 @@ export const registerUser = async (req, res) => {
       password:hashedPassword,
     });
 
-    generateToken(user._id);
+    const token=generateToken(user._id);
 
 
     res.status(201).json({
@@ -44,6 +44,7 @@ export const registerUser = async (req, res) => {
       user:{
         name: user.name,
       },
+      token
     });
   }catch(err) {
     res.status(500).json({
@@ -67,7 +68,7 @@ export const loginUser = async (req, res) => {
 
     if (!user) {
       return res.status(401).json({
-        message: "Invalid email",
+        message: "User does not exist",
       });
     }
 
@@ -79,15 +80,14 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    generateToken(user._id);
+    const token=generateToken(user._id);
 
     res.status(200).json({
       message: "Login successful",
       user: {
-        id: user._id,
         name: user.name,
-        email: user.email,
       },
+      token
     });
   } catch (err) {
     res.status(500).json({
